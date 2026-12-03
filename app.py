@@ -13,14 +13,11 @@ import plotly.express as px
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 
-# Add project root to Python path
 sys.path.insert(0, str(PROJECT_ROOT))
 
-# Add config folder directly to Python path
 CONFIG_DIR = PROJECT_ROOT / "config"
 sys.path.insert(0, str(CONFIG_DIR))
 
-# Import database connection
 from db_config import get_db_connection
 
 
