@@ -1,39 +1,12 @@
 
-import sys
-import importlib.util
+import os
 from pathlib import Path
 
+import mysql.connector
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-
-
-# --------------------------------------------------
-# PROJECT PATH AND DATABASE IMPORT
-# --------------------------------------------------
-
-PROJECT_ROOT = Path(__file__).resolve().parent
-
-DB_CONFIG_PATH = PROJECT_ROOT / "config" / "db_config.py"
-
-if not DB_CONFIG_PATH.exists():
-    st.error("Database configuration file not found.")
-    st.write("Expected file location:", str(DB_CONFIG_PATH))
-    st.stop()
-
-spec = importlib.util.spec_from_file_location(
-    "db_config",
-    DB_CONFIG_PATH
-)
-
-if spec is None or spec.loader is None:
-    st.error("Unable to load database configuration.")
-    st.stop()
-
-db_config = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(db_config)
-
-get_db_connection = db_config.get_db_connection
+from dotenv import load_dotenv
 
 
 # --------------------------------------------------
@@ -47,10 +20,47 @@ st.set_page_config(
 )
 
 st.title("🌍 India Air Pollution Analytics Dashboard")
-
 st.caption(
     "Air quality estimates and forecasts for selected Indian cities"
 )
+
+
+# --------------------------------------------------
+# DATABASE CONFIGURATION
+# No config module import required
+# --------------------------------------------------
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+
+load_dotenv(PROJECT_ROOT / ".env")
+
+
+def get_db_connection():
+
+    # Streamlit Cloud database credentials
+    if "DB_HOST" in st.secrets:
+        db_config = {
+            "host": st.secrets["DB_HOST"],
+            "port": int(st.secrets.get("DB_PORT", 3306)),
+            "user": st.secrets["DB_USER"],
+            "password": st.secrets["DB_PASSWORD"],
+            "database": st.secrets["DB_NAME"]
+        }
+
+    # Local database credentials
+    else:
+        db_config = {
+            "host": os.getenv("DB_HOST", "localhost"),
+            "port": int(os.getenv("DB_PORT", 3306)),
+            "user": os.getenv("DB_USER", "root"),
+            "password": os.getenv("DB_PASSWORD"),
+            "database": os.getenv(
+                "DB_NAME",
+                "india_air_pollution_analytics_db"
+            )
+        }
+
+    return mysql.connector.connect(**db_config)
 
 
 # --------------------------------------------------
@@ -205,7 +215,6 @@ filtered_df = df[
     & (df["city"].isin(selected_cities))
     & (df["data_type"].isin(selected_data_types))
 ].copy()
-
 
 if filtered_df.empty:
     st.warning("No data available for the selected filters.")
