@@ -1,0 +1,7 @@
+streamlit
+pandas
+numpy
+requests
+mysql-connector-python
+python-dotenv
+plotly

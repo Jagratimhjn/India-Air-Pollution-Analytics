@@ -1,0 +1,19 @@
+# Python virtual environment
+venv/
+__pycache__/
+*.pyc
+
+# Environment variables and secrets
+.env
+.streamlit/secrets.toml
+
+# Logs
+logs/*.log
+
+# Generated data
+data/raw/*
+data/processed/*
+data/historical/*
+
+# IDE files
+.vscode/
